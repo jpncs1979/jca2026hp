@@ -18,6 +18,9 @@ const mPlusRounded = M_PLUS_Rounded_1c({
   variable: "--font-rounded",
   subsets: ["latin", "latin-ext"],
   weight: ["300", "400", "500", "700"],
+  // 日本語フォントは文字ごとに数百ファイルに分かれている。先読みすると全ページで364個を
+  // 毎回読み込み、Vercel の CDN リクエスト枠を使い切るため、必要な文字の分だけ読む。
+  preload: false,
 });
 
 export const metadata: Metadata = {
