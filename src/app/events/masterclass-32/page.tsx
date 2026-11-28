@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { MASTERCLASS_32 } from "@/lib/masterclass-32";
+import { AuditForm } from "./AuditForm";
 
 export const metadata = {
   title: `${MASTERCLASS_32.title} | 日本クラリネット協会`,
@@ -25,7 +26,6 @@ export const metadata = {
 
 export default function Masterclass32Page() {
   const mc = MASTERCLASS_32;
-  const formUrl: string = mc.applyFormUrl;
 
   return (
     <div className="font-soft">
@@ -42,7 +42,7 @@ export default function Masterclass32Page() {
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#apply">
               <Button className="bg-gold text-gold-foreground hover:bg-gold-muted">
-                受講申込はこちら
+                聴講申込はこちら
                 <ArrowRight className="ml-2 size-4" />
               </Button>
             </a>
@@ -184,88 +184,55 @@ export default function Masterclass32Page() {
               <Card className="border-gold/40">
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <CardTitle className="text-base">受講</CardTitle>
-                    <span className="rounded bg-gold/20 px-2 py-1 text-xs font-medium text-gold">
-                      受付中
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3 pt-0 text-sm text-muted-foreground">
-                  <p>
-                    <span className="font-medium text-navy">受講申込締切：{mc.lessonDeadline}</span>
-                    <br />
-                    書類選考のうえ受講者を決定します（学生会員優先）。{mc.lessonResultNote}
-                  </p>
-                  {!formUrl && (
-                    <div>
-                      <p className="mb-1">お申し込みの際は、次の項目をお知らせください。</p>
-                      <ul className="list-disc space-y-0.5 pl-5">
-                        {mc.lessonApplyItems.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card className="border-gold/40">
-                <CardHeader>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <CardTitle className="text-base">聴講</CardTitle>
                     <span className="rounded bg-gold/20 px-2 py-1 text-xs font-medium text-gold">
                       受付中
                     </span>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-3 pt-0 text-sm text-muted-foreground">
+                <CardContent className="space-y-4 pt-0 text-sm text-muted-foreground">
                   <p>
                     <span className="font-medium text-navy">聴講申込締切：{mc.auditDeadline}</span>
                     <br />
-                    会員は無料、一般は{mc.auditFee.general}です。
+                    聴講料：日本クラリネット協会会員 {mc.auditFee.member}／一般 {mc.auditFee.general}
+                    <br />
+                    {mc.auditPaymentNote}
                   </p>
-                  {!formUrl && (
-                    <div>
-                      <p className="mb-1">お申し込みの際は、次の項目をお知らせください。</p>
-                      <ul className="list-disc space-y-0.5 pl-5">
-                        {mc.auditApplyItems.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  <p>下のフォームからお申し込みください。受付のメールが自動で届きます。</p>
+                  <AuditForm />
+                  <p className="text-xs">
+                    フォームが使えない場合は、氏名・会員番号（会員の方）・人数をメール（
+                    <a
+                      href={`mailto:${mc.applyEmail}`}
+                      className="text-gold underline-offset-2 hover:underline"
+                    >
+                      {mc.applyEmail}
+                    </a>
+                    ）または FAX（{mc.applyFax}）でお知らせください。
+                  </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="space-y-4 pt-6 text-sm">
-                  {formUrl ? (
-                    <a href={formUrl} target="_blank" rel="noopener noreferrer" className="inline-block">
-                      <Button className="bg-gold text-gold-foreground hover:bg-gold-muted">
-                        申込フォーム
-                        <ArrowRight className="ml-2 size-4" />
-                      </Button>
-                    </a>
-                  ) : (
-                    <p className="leading-relaxed">
-                      <span className="font-medium text-navy">申込先</span>
-                      <br />
-                      メール：
-                      <a href={`mailto:${mc.applyEmail}`} className="text-gold underline-offset-2 hover:underline">
-                        {mc.applyEmail}
-                      </a>
-                      <br />
-                      FAX：{mc.applyFax}
-                    </p>
-                  )}
-                  <Link href={mc.contactHref} className="inline-block">
-                    <Button variant="outline">
-                      お問い合わせ
-                      <ArrowRight className="ml-2 size-4" />
-                    </Button>
-                  </Link>
+                <CardHeader>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle className="text-base">受講</CardTitle>
+                    <span className="rounded bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
+                      受付終了
+                    </span>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-0 text-sm text-muted-foreground">
+                  <p>{mc.lessonClosedNote}</p>
                 </CardContent>
               </Card>
+
+              <Link href={mc.contactHref} className="inline-block">
+                <Button variant="outline">
+                  お問い合わせ
+                  <ArrowRight className="ml-2 size-4" />
+                </Button>
+              </Link>
             </div>
           </section>
 
