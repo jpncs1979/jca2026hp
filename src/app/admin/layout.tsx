@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Users, Trophy, LayoutDashboard, LogOut, Megaphone, BookOpen, Music2, MessageCircle } from "lucide-react";
+import { Users, Trophy, LayoutDashboard, LogOut, Megaphone, BookOpen, Music2, MessageCircle, GraduationCap } from "lucide-react";
 
 export default async function AdminLayout({
   children,
@@ -68,6 +68,13 @@ export default async function AdminLayout({
             >
               <Trophy className="size-4" />
               コンクール
+            </Link>
+            <Link
+              href="/admin/masterclass"
+              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-navy"
+            >
+              <GraduationCap className="size-4" />
+              マスタークラス
             </Link>
             <Link
               href="/admin/news"

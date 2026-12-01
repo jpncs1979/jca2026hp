@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, Trophy, ArrowRight, Megaphone, Music2, MessageCircle } from "lucide-react";
+import { Users, Trophy, ArrowRight, Megaphone, Music2, MessageCircle, GraduationCap } from "lucide-react";
 
 export default async function AdminDashboardPage() {
   let totalMembers = 0;
@@ -70,6 +70,13 @@ export default async function AdminDashboardPage() {
         <Link href="/admin/competitions">
           <Button variant="outline">
             コンクール申込一覧へ
+            <ArrowRight className="ml-2 size-4" />
+          </Button>
+        </Link>
+        <Link href="/admin/masterclass">
+          <Button variant="outline">
+            <GraduationCap className="mr-1 size-4" />
+            マスタークラス申込
             <ArrowRight className="ml-2 size-4" />
           </Button>
         </Link>

@@ -17,19 +17,31 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { MASTERCLASS_32 } from "@/lib/masterclass-32";
+import { MASTERCLASS_MAX_PEOPLE, masterclassFee } from "@/lib/masterclass-applications";
 
-const schema = z.object({
-  name: z.string().min(1, "氏名を入力してください").max(100),
-  kana: z.string().max(100).optional(),
-  email: z
-    .string()
-    .min(1, "メールアドレスを入力してください")
-    .email("有効なメールアドレスを入力してください"),
-  memberType: z.enum(["member", "general"], { message: "会員・一般のどちらかを選んでください" }),
-  memberNumber: z.string().max(30).optional(),
-  people: z.string().min(1),
-  note: z.string().max(2000, "2,000文字以内で入力してください").optional(),
-});
+const schema = z
+  .object({
+    name: z.string().min(1, "氏名を入力してください").max(100),
+    kana: z.string().max(100).optional(),
+    email: z
+      .string()
+      .min(1, "メールアドレスを入力してください")
+      .email("有効なメールアドレスを入力してください"),
+    memberNumber: z.string().max(30).optional(),
+    memberCount: z.string(),
+    generalCount: z.string(),
+    note: z.string().max(2000, "2,000文字以内で入力してください").optional(),
+  })
+  .superRefine((v, ctx) => {
+    const total = Number(v.memberCount) + Number(v.generalCount);
+    if (total < 1 || total > MASTERCLASS_MAX_PEOPLE) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["generalCount"],
+        message: `人数は会員・一般あわせて1〜${MASTERCLASS_MAX_PEOPLE}名で選んでください`,
+      });
+    }
+  });
 
 type FormValues = z.infer<typeof schema>;
 
@@ -48,13 +60,14 @@ export function AuditForm() {
       name: "",
       kana: "",
       email: "",
-      memberType: undefined,
       memberNumber: "",
-      people: "1",
+      memberCount: "0",
+      generalCount: "0",
       note: "",
     },
   });
-  const memberType = useWatch({ control: form.control, name: "memberType" });
+  const memberCount = Number(useWatch({ control: form.control, name: "memberCount" }));
+  const generalCount = Number(useWatch({ control: form.control, name: "generalCount" }));
 
   const resetTurnstile = () => {
     setTurnstileToken("");
@@ -78,7 +91,8 @@ export function AuditForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
-          people: Number(values.people),
+          memberCount: Number(values.memberCount),
+          generalCount: Number(values.generalCount),
           company_website: honeypot,
           startedAt,
           turnstileToken,
@@ -166,35 +180,51 @@ export function AuditForm() {
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="memberType"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>区分 *</FormLabel>
-              <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
-                {[
-                  { value: "member", label: "日本クラリネット協会会員（無料）" },
-                  { value: "general", label: "一般（1,000円）" },
-                ].map((opt) => (
-                  <label key={opt.value} className="flex cursor-pointer items-center gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name={field.name}
-                      value={opt.value}
-                      checked={field.value === opt.value}
-                      onChange={() => field.onChange(opt.value)}
-                      className="size-4"
-                    />
-                    {opt.label}
-                  </label>
-                ))}
-              </div>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        {memberType === "member" ? (
+        <div className="space-y-2">
+          <p className="text-sm font-medium">人数 *</p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:gap-6">
+            {(
+              [
+                { name: "memberCount", label: "日本クラリネット協会会員（無料）" },
+                { name: "generalCount", label: "一般（1名1,000円）" },
+              ] as const
+            ).map((opt) => (
+              <FormField
+                key={opt.name}
+                control={form.control}
+                name={opt.name}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{opt.label}</FormLabel>
+                    <FormControl>
+                      <select
+                        {...field}
+                        className="h-9 w-32 rounded-md border border-input bg-background px-3 text-sm"
+                      >
+                        {Array.from({ length: MASTERCLASS_MAX_PEOPLE + 1 }, (_, n) => (
+                          <option key={n} value={String(n)}>
+                            {n}名
+                          </option>
+                        ))}
+                      </select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            お申し込みの方ご自身も人数に入れてください。ご一緒の方は、会員か一般かで分けてお選びください。
+          </p>
+          {memberCount + generalCount > 0 ? (
+            <p className="text-sm">
+              合計 {memberCount + generalCount}名　聴講料{" "}
+              {masterclassFee(generalCount).toLocaleString("ja-JP")}円
+            </p>
+          ) : null}
+        </div>
+        {memberCount > 0 ? (
           <FormField
             control={form.control}
             name="memberNumber"
@@ -209,31 +239,6 @@ export function AuditForm() {
             )}
           />
         ) : null}
-        <FormField
-          control={form.control}
-          name="people"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>人数 *</FormLabel>
-              <FormControl>
-                <select
-                  {...field}
-                  className="h-9 w-32 rounded-md border border-input bg-background px-3 text-sm"
-                >
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <option key={n} value={String(n)}>
-                      {n}名
-                    </option>
-                  ))}
-                </select>
-              </FormControl>
-              <p className="text-xs text-muted-foreground">
-                ご家族・お友だちと一緒に来られる場合は、人数をお選びください（同じ区分の方のみ）。
-              </p>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
         <FormField
           control={form.control}
           name="note"
