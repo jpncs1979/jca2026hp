@@ -149,9 +149,6 @@ export default function Masterclass32Page() {
                     <span className="font-medium text-navy">受講生</span>
                     <br />
                     {mc.lessonCapacity}
-                    <span className="mt-1 block text-sm text-muted-foreground">
-                      {mc.lessonLanguageNote}
-                    </span>
                   </span>
                 </p>
               </CardContent>
@@ -172,7 +169,6 @@ export default function Masterclass32Page() {
                     </span>
                   </p>
                 ))}
-                <p className="text-sm text-muted-foreground">※{mc.scheduleNote}</p>
               </CardContent>
             </Card>
           </section>

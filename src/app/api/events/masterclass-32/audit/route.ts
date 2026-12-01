@@ -116,7 +116,7 @@ ${row("講師", `${mc.instructor.nameJa}（${mc.instructor.title}）`)}
 <p style="margin-top:16px;font-weight:600;">お申し込み内容</p>
 <table style="border-collapse:collapse;">${detailRows}</table>
 <p style="margin-top:16px;">当日は開場時刻以降に会場の受付へお越しください。${memberType === "general" ? escapeHtml(mc.auditPaymentNote) : ""}</p>
-<p>講師の帰国便の都合により、12:00 で終了します。ご不明な点は、このメールへの返信でお問い合わせください。</p>
+<p>ご不明な点は、このメールへの返信でお問い合わせください。</p>
 <hr />
 <p style="color:#666;font-size:12px;">一般社団法人 日本クラリネット協会 事務局<br>${escapeHtml(mc.applyEmail)}</p>
 </body></html>`;
