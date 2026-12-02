@@ -9,7 +9,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Download } from "lucide-react";
-import { MASTERCLASS_32 } from "@/lib/masterclass-32";
+import {
+  MASTERCLASS_AUDIT_EVENTS,
+  findMasterclassAuditEvent,
+} from "@/lib/masterclass-audit-events";
+import { MasterclassSelect } from "./MasterclassSelect";
 import {
   MASTERCLASS_APPLICATION_COLS,
   masterclassDateLabel,
@@ -19,25 +23,44 @@ import {
 
 export const dynamic = "force-dynamic";
 
-async function fetchApplications(): Promise<{
+async function fetchApplications(slug: string): Promise<{
   rows: MasterclassApplication[];
+  counts: Record<string, number>;
   error: string | null;
 }> {
   try {
-    const { data, error } = await createAdminClient()
-      .from("masterclass_applications")
-      .select(MASTERCLASS_APPLICATION_COLS)
-      .eq("event_slug", MASTERCLASS_32.slug)
-      .order("created_at", { ascending: false });
-    if (error) return { rows: [], error: error.message };
-    return { rows: (data ?? []) as MasterclassApplication[], error: null };
+    const admin = createAdminClient();
+    const [list, all] = await Promise.all([
+      admin
+        .from("masterclass_applications")
+        .select(MASTERCLASS_APPLICATION_COLS)
+        .eq("event_slug", slug)
+        .order("created_at", { ascending: false }),
+      admin.from("masterclass_applications").select("event_slug"),
+    ]);
+    const error = list.error ?? all.error;
+    if (error) return { rows: [], counts: {}, error: error.message };
+    const counts: Record<string, number> = {};
+    for (const r of (all.data ?? []) as { event_slug: string }[]) {
+      counts[r.event_slug] = (counts[r.event_slug] ?? 0) + 1;
+    }
+    return { rows: (list.data ?? []) as MasterclassApplication[], counts, error: null };
   } catch (e) {
-    return { rows: [], error: e instanceof Error ? e.message : String(e) };
+    return { rows: [], counts: {}, error: e instanceof Error ? e.message : String(e) };
   }
 }
 
-export default async function AdminMasterclassPage() {
-  const { rows, error } = await fetchApplications();
+export default async function AdminMasterclassPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mc?: string }>;
+}) {
+  const mc = findMasterclassAuditEvent((await searchParams).mc) ?? MASTERCLASS_AUDIT_EVENTS[0];
+  const { rows, counts, error } = await fetchApplications(mc.slug);
+  const options = MASTERCLASS_AUDIT_EVENTS.map((e) => ({
+    slug: e.slug,
+    label: `${e.title}（${e.instructor.nameJa}・${e.dateLabel}）${counts[e.slug] ?? 0}件`,
+  }));
   const t = masterclassTotals(rows);
   const summary = [
     { label: "申込", value: `${rows.length}件` },
@@ -48,10 +71,11 @@ export default async function AdminMasterclassPage() {
 
   return (
     <div className="space-y-8">
-      <div>
+      <div className="space-y-3">
         <h1 className="text-2xl font-bold text-navy">マスタークラス申込</h1>
-        <p className="mt-1 text-muted-foreground">
-          {MASTERCLASS_32.title}（{MASTERCLASS_32.instructor.nameJa}・{MASTERCLASS_32.period}）聴講
+        <MasterclassSelect options={options} value={mc.slug} />
+        <p className="text-muted-foreground">
+          {mc.title}（{mc.instructor.nameJa}・{mc.period}）聴講
         </p>
       </div>
 
@@ -78,7 +102,7 @@ export default async function AdminMasterclassPage() {
             <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>聴講申込一覧</CardTitle>
               <a
-                href="/api/admin/masterclass/csv"
+                href={`/api/admin/masterclass/csv?mc=${encodeURIComponent(mc.slug)}`}
                 download
                 className="inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-muted"
               >

@@ -49,6 +49,9 @@ export const MASTERCLASS_32 = {
   lessonResultNote: "受講者には12月4日（金）までにご連絡します。",
   auditStatus: "open" as const,
   auditDeadline: "2026年12月22日（火）",
+  /** 12/22（火）23:59 まで受け付ける */
+  auditCloseAt: "2026-12-23T00:00:00+09:00",
+  mailTag: "MC32",
   /** 申込フォームができたら URL を入れる。空のあいだはメール・FAXの案内を出す */
   applyFormUrl: "",
   applyEmail: "jca@jp-clarinet.org",
@@ -68,7 +71,7 @@ export const MASTERCLASS_32 = {
   /** 受講者決定後の表示 */
   lessonClosedNote: "受講者（2名）は決定しました。たくさんのお申し込みをありがとうございました。",
   auditPaymentNote: "一般の方の聴講料（1,000円）は、当日、会場の受付でお支払いください。",
-  auditApiPath: "/api/events/masterclass-32/audit",
+  auditApiPath: "/api/events/masterclass/masterclass-32/audit",
   contactHref: "/contact",
   status: "聴講受付中" as const,
   summary:

@@ -16,7 +16,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { MASTERCLASS_32 } from "@/lib/masterclass-32";
 import { MASTERCLASS_MAX_PEOPLE, masterclassFee } from "@/lib/masterclass-applications";
 
 const schema = z
@@ -45,7 +44,14 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>;
 
-export function AuditForm() {
+type Props = {
+  /** 送信先（各回の auditApiPath） */
+  apiPath: string;
+  /** ページ内で項目のidを分けるための名前（各回の slug） */
+  formId: string;
+};
+
+export function AuditForm({ apiPath, formId }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [done, setDone] = useState<{ email: string } | null>(null);
@@ -86,7 +92,7 @@ export function AuditForm() {
       return;
     }
     try {
-      const res = await fetch(MASTERCLASS_32.auditApiPath, {
+      const res = await fetch(apiPath, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -266,9 +272,9 @@ export function AuditForm() {
             border: 0,
           }}
         >
-          <label htmlFor="mc32_company_website">Company website</label>
+          <label htmlFor={`${formId}_company_website`}>Company website</label>
           <input
-            id="mc32_company_website"
+            id={`${formId}_company_website`}
             name="company_website"
             type="text"
             tabIndex={-1}

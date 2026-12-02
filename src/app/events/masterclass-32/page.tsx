@@ -17,7 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { MASTERCLASS_32 } from "@/lib/masterclass-32";
-import { AuditForm } from "./AuditForm";
+import { AuditForm } from "@/components/masterclass/AuditForm";
 
 export const metadata = {
   title: `${MASTERCLASS_32.title} | 日本クラリネット協会`,
@@ -195,7 +195,7 @@ export default function Masterclass32Page() {
                     {mc.auditPaymentNote}
                   </p>
                   <p>下のフォームからお申し込みください。受付のメールが自動で届きます。</p>
-                  <AuditForm />
+                  <AuditForm apiPath={mc.auditApiPath} formId={mc.slug} />
                   <p className="text-xs">
                     フォームが使えない場合は、氏名・会員番号（会員の方）・人数をメール（
                     <a
