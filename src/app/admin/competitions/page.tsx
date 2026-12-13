@@ -5,33 +5,85 @@ import { CompetitionApplicantsCsvButton } from "./CompetitionApplicantsCsvButton
 import { EnsembleApplicantTable, type EnsembleApplicantRow } from "./EnsembleApplicantTable";
 import { ENSEMBLE_2027 } from "@/lib/ensemble-2027";
 import { ensemble2027FinalFeeUrl } from "@/lib/ensemble-2027-final-fee";
+import { CompetitionSelect } from "./CompetitionSelect";
 
-export default async function AdminCompetitionsPage() {
+export const dynamic = "force-dynamic";
+
+/**
+ * 管理画面で選べるコンクール（先頭＝最初に表示するもの）。
+ * 次のコンクールを足すときは、ここに1行足し、下の表示の分岐にその一覧を足す。
+ */
+const COMPETITIONS = [
+  { slug: ENSEMBLE_2027.slug, name: ENSEMBLE_2027.name, kind: "ensemble" },
+  { slug: "young-2026", name: "第15回 ヤング・クラリネッティストコンクール", kind: "young" },
+] as const;
+
+type CompetitionEntry = (typeof COMPETITIONS)[number];
+
+/** コンクールごとの申込件数（slug → 件数） */
+async function fetchCounts(): Promise<Record<string, number>> {
+  try {
+    const admin = createAdminClient();
+    const { data: comps } = await admin
+      .from("competitions")
+      .select("id, slug")
+      .in(
+        "slug",
+        COMPETITIONS.map((c) => c.slug)
+      );
+    const idToSlug = new Map(((comps ?? []) as { id: string; slug: string }[]).map((c) => [c.id, c.slug]));
+    if (idToSlug.size === 0) return {};
+    const { data } = await admin
+      .from("applications")
+      .select("competition_id")
+      .in("competition_id", [...idToSlug.keys()]);
+    const counts: Record<string, number> = {};
+    for (const r of (data ?? []) as { competition_id: string }[]) {
+      const slug = idToSlug.get(r.competition_id);
+      if (slug) counts[slug] = (counts[slug] ?? 0) + 1;
+    }
+    return counts;
+  } catch {
+    return {};
+  }
+}
+
+export default async function AdminCompetitionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ c?: string }>;
+}) {
+  const requested = (await searchParams).c;
+  const selected: CompetitionEntry =
+    COMPETITIONS.find((c) => c.slug === requested) ?? COMPETITIONS[0];
+  const counts = await fetchCounts();
+  const options = COMPETITIONS.map((c) => ({
+    slug: c.slug,
+    label: `${c.name}　${counts[c.slug] ?? 0}件`,
+  }));
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <h1 className="text-2xl font-bold text-navy">コンクール申込管理</h1>
+        <CompetitionSelect options={options} value={selected.slug} />
+        <p className="text-muted-foreground">{selected.name} 申込者一覧</p>
+      </div>
+
+      {selected.kind === "young" ? <YoungSection /> : <EnsembleSection />}
+    </div>
+  );
+}
+
+async function YoungSection() {
   let applicants: Awaited<ReturnType<typeof fetchApplicants>> = [];
-
   try {
     applicants = await fetchApplicants();
   } catch {
     // テーブル未作成時など
   }
 
-  let ensembleApplicants: EnsembleApplicantRow[] = [];
-  let ensembleError: string | null = null;
-  try {
-    ensembleApplicants = await fetchEnsembleApplicants();
-  } catch (e) {
-    ensembleError = e instanceof Error ? e.message : String(e);
-  }
-
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-navy">コンクール申込管理</h1>
-        <p className="mt-1 text-muted-foreground">
-          第15回ヤングコンクール 申込者一覧
-        </p>
-      </div>
-
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
@@ -52,7 +104,19 @@ export default async function AdminCompetitionsPage() {
           )}
         </CardContent>
       </Card>
+  );
+}
 
+async function EnsembleSection() {
+  let ensembleApplicants: EnsembleApplicantRow[] = [];
+  let ensembleError: string | null = null;
+  try {
+    ensembleApplicants = await fetchEnsembleApplicants();
+  } catch (e) {
+    ensembleError = e instanceof Error ? e.message : String(e);
+  }
+
+  return (
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
@@ -73,7 +137,6 @@ export default async function AdminCompetitionsPage() {
           )}
         </CardContent>
       </Card>
-    </div>
   );
 }
 
