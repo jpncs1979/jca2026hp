@@ -271,6 +271,9 @@ export default function EnsemblePage() {
             <p className="mt-2 text-foreground">
               予選動画の提出：{ENSEMBLE_2027.videoSubmissionDeadline}まで（動画URLは申込時に入力します。お申し込みもこの日まで受け付けます）
             </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              ※予選動画の提出期限について、ご不明な点やご事情がある場合は、事務局（{ENSEMBLE_2027.officeEmail}）までお問い合わせください。
+            </p>
           </section>
 
           <section>
