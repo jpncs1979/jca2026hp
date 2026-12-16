@@ -266,10 +266,14 @@ export default function EnsemblePage() {
           <section>
             <h2 className="mb-4 text-xl font-medium text-navy">申し込み受付期間</h2>
             <p className="text-foreground">
-              お申し込み（Web申込・審査料の入金確認）：{ENSEMBLE_2027.applicationPeriod}
+              お申し込み：{ENSEMBLE_2027.applicationPeriod}
             </p>
             <p className="mt-2 text-foreground">
-              予選動画の提出：{ENSEMBLE_2027.videoSubmissionDeadline}まで（動画URLは申込時に入力します。お申し込みもこの日まで受け付けます）
+              お申し込みの際に、予選動画（YouTube「限定公開」）のURLを入力していただきます。
+              <strong>動画が完成してからお申し込みください。</strong>
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              ※印刷版の要項では申込締切を12月31日としていますが、予選動画の提出期限である{ENSEMBLE_2027.videoSubmissionDeadline}まで受け付けます。
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               ※予選動画の提出期限について、ご不明な点やご事情がある場合は、事務局（{ENSEMBLE_2027.officeEmail}）までお問い合わせください。
